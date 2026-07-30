@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Gate;
+use App\Contracts\AuthServiceInterface;
+use App\Contracts\OnboardingServiceInterface;
+use App\Contracts\AdminDashboardServiceInterface;
+use App\Contracts\AdminMetricsServiceInterface;
+use App\Contracts\AdminUserServiceInterface;
+use App\Contracts\AdminCourseServiceInterface;
+use App\Contracts\AdminFeeServiceInterface;
+use App\Contracts\AdminAuditServiceInterface;
+use App\Contracts\AdminBranchServiceInterface;
+use App\Contracts\AdminDepartmentServiceInterface;
+use App\Contracts\CrmLeadServiceInterface;
+use App\Contracts\CrmFollowupServiceInterface;
+
+use App\Services\AuthService;
+use App\Services\OnboardingService;
+use App\Services\RoleRedirectService;
+use App\Services\Admin\AdminDashboardService;
+use App\Services\Admin\AdminMetricsService;
+use App\Services\Admin\AdminUserService;
+use App\Services\Admin\AdminCourseService;
+use App\Services\Admin\AdminFeeService;
+use App\Services\Admin\AdminActivityService;
+use App\Services\Admin\AdminBranchService;
+use App\Services\Admin\AdminDepartmentService;
+use App\Services\CRM\CrmLeadService;
+use App\Services\CRM\CrmFollowupService;
+
+/**
+ * AppServiceProvider — Dependency Inversion Principle (DIP).
+ * Binds all interfaces to their concrete implementations.
+ * Controllers depend on interfaces, this provider wires the implementations.
+ */
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // ─── Core Services Bindings ───────────────────────────────────────
+        $this->app->bind(AuthServiceInterface::class, AuthService::class);
+        $this->app->bind(OnboardingServiceInterface::class, OnboardingService::class);
+
+        // ─── Admin Services Bindings (SOLID: DIP) ───────────────────────────
+        $this->app->bind(AdminDashboardServiceInterface::class, AdminDashboardService::class);
+        $this->app->bind(AdminMetricsServiceInterface::class, AdminMetricsService::class);
+        $this->app->bind(AdminUserServiceInterface::class, AdminUserService::class);
+        $this->app->bind(AdminCourseServiceInterface::class, AdminCourseService::class);
+        $this->app->bind(AdminFeeServiceInterface::class, AdminFeeService::class);
+        $this->app->bind(AdminAuditServiceInterface::class, AdminActivityService::class);
+        $this->app->bind(AdminBranchServiceInterface::class, AdminBranchService::class);
+        $this->app->bind(AdminDepartmentServiceInterface::class, AdminDepartmentService::class);
+
+        // ─── CRM Services Bindings (SOLID: DIP) ─────────────────────────────
+        $this->app->bind(CrmLeadServiceInterface::class, CrmLeadService::class);
+        $this->app->bind(CrmFollowupServiceInterface::class, CrmFollowupService::class);
+
+        // RoleRedirectService has no interface (small utility)
+        $this->app->singleton(RoleRedirectService::class);
+    }
+
+    public function boot(): void
+    {
+        // ─── Authorization Gates (granular permissions) ─────────────────────
+        Gate::define('manage-users', fn ($user) => $user->isAdmin());
+        Gate::define('manage-teachers', fn ($user) => $user->isAdmin());
+        Gate::define('manage-students', fn ($user) => in_array($user->role, ['admin', 'teacher', 'receptionist']));
+        Gate::define('manage-fees', fn ($user) => in_array($user->role, ['admin', 'sales', 'receptionist']));
+        Gate::define('manage-leads', fn ($user) => in_array($user->role, ['admin', 'sales', 'receptionist']));
+        Gate::define('manage-courses', fn ($user) => $user->isAdmin());
+        Gate::define('manage-batches', fn ($user) => in_array($user->role, ['admin', 'teacher']));
+        Gate::define('mark-attendance', fn ($user) => in_array($user->role, ['admin', 'teacher']));
+        Gate::define('view-reports', fn ($user) => in_array($user->role, ['admin', 'sales']));
+        Gate::define('manage-lms', fn ($user) => in_array($user->role, ['admin', 'teacher']));
+        Gate::define('view-audit-logs', fn ($user) => $user->isAdmin());
+        Gate::define('manage-placements', fn ($user) => in_array($user->role, ['admin', 'teacher']));
+        Gate::define('request-leave', fn ($user) => in_array($user->role, ['teacher', 'staff', 'receptionist', 'sales']));
+        Gate::define('approve-leave', fn ($user) => $user->isAdmin());
+        Gate::define('manage-branches', fn ($user) => $user->isAdmin());
+    }
+}
