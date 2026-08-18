@@ -31,6 +31,18 @@ use App\Services\Admin\AdminDepartmentService;
 use App\Services\CRM\CrmLeadService;
 use App\Services\CRM\CrmFollowupService;
 
+// ─── Website Content Services ─────────────────────────────────────────────────
+use App\Contracts\HeroSlideServiceInterface;
+use App\Contracts\TestimonialServiceInterface;
+use App\Contracts\FaqServiceInterface;
+use App\Contracts\GalleryServiceInterface;
+use App\Contracts\SiteSettingServiceInterface;
+use App\Services\Website\HeroSlideService;
+use App\Services\Website\TestimonialService;
+use App\Services\Website\FaqService;
+use App\Services\Website\GalleryService;
+use App\Services\Website\SiteSettingService;
+
 /**
  * AppServiceProvider — Dependency Inversion Principle (DIP).
  * Binds all interfaces to their concrete implementations.
@@ -58,6 +70,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CrmLeadServiceInterface::class, CrmLeadService::class);
         $this->app->bind(CrmFollowupServiceInterface::class, CrmFollowupService::class);
 
+        // ─── Website Content Services Bindings (ISP: one interface per content type) ──
+        $this->app->bind(HeroSlideServiceInterface::class, HeroSlideService::class);
+        $this->app->bind(TestimonialServiceInterface::class, TestimonialService::class);
+        $this->app->bind(FaqServiceInterface::class, FaqService::class);
+        $this->app->bind(GalleryServiceInterface::class, GalleryService::class);
+        $this->app->bind(SiteSettingServiceInterface::class, SiteSettingService::class);
+
         // RoleRedirectService has no interface (small utility)
         $this->app->singleton(RoleRedirectService::class);
     }
@@ -80,5 +99,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('request-leave', fn ($user) => in_array($user->role, ['teacher', 'staff', 'receptionist', 'sales']));
         Gate::define('approve-leave', fn ($user) => $user->isAdmin());
         Gate::define('manage-branches', fn ($user) => $user->isAdmin());
+        Gate::define('manage-website',  fn ($user) => $user->isAdmin());  // Website content
     }
 }

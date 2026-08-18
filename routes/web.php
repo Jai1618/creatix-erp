@@ -13,6 +13,7 @@ use App\Http\Controllers\SalesController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpController;
 use App\Http\Controllers\Onboarding\OnboardingController;
+use App\Http\Controllers\Admin\WebsiteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,9 +22,17 @@ use App\Http\Controllers\Onboarding\OnboardingController;
 |--------------------------------------------------------------------------
 */
 
-// ─── PUBLIC / GUEST ROUTES ────────────────────────────────────────────────
+// ─── PUBLIC ROUTES (Open to all) ──────────────────────────────────────────
+Route::get('/',              [PublicController::class, 'home'])->name('home');
+Route::get('/courses',       [PublicController::class, 'courses'])->name('courses.index');
+Route::get('/courses/{id}',  [PublicController::class, 'courseDetail'])->name('courses.detail');
+Route::get('/about',         [PublicController::class, 'about'])->name('about');
+Route::get('/admissions',    [PublicController::class, 'admissions'])->name('admissions');
+Route::get('/contact',       [PublicController::class, 'contact'])->name('contact');
+Route::post('/inquiry',      [PublicController::class, 'storeInquiry'])->name('inquiry.store');
+
+// ─── GUEST AUTH ROUTES ───────────────────────────────────────────────────
 Route::middleware(['guest'])->group(function () {
-    Route::get('/',       [PublicController::class, 'home'])->name('home');
     Route::get('/login',  [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.post');
 });
@@ -156,6 +165,39 @@ Route::middleware(['auth', 'role:admin', 'onboarded', 'audit'])
         Route::get('/status',     [AdminController::class, 'placementStatus'])->name('status');
         Route::get('/companies',  [AdminController::class, 'placementCompanies'])->name('companies');
     });
+
+    // ─── Website Content Management ────────────────────────────────────────────
+    Route::prefix('website')->name('website.')->group(function () {
+
+        // Hero Slides
+        Route::get('/hero-slides',           [WebsiteController::class, 'heroSlides'])->name('hero-slides');
+        Route::post('/hero-slides',          [WebsiteController::class, 'heroSlideStore'])->name('hero-slides.store');
+        Route::put('/hero-slides/{id}',      [WebsiteController::class, 'heroSlideUpdate'])->name('hero-slides.update');
+        Route::delete('/hero-slides/{id}',   [WebsiteController::class, 'heroSlideDelete'])->name('hero-slides.delete');
+        Route::post('/hero-slides/reorder',  [WebsiteController::class, 'heroSlideReorder'])->name('hero-slides.reorder');
+
+        // Testimonials
+        Route::get('/testimonials',          [WebsiteController::class, 'testimonials'])->name('testimonials');
+        Route::post('/testimonials',         [WebsiteController::class, 'testimonialStore'])->name('testimonials.store');
+        Route::put('/testimonials/{id}',     [WebsiteController::class, 'testimonialUpdate'])->name('testimonials.update');
+        Route::delete('/testimonials/{id}',  [WebsiteController::class, 'testimonialDelete'])->name('testimonials.delete');
+
+        // FAQs
+        Route::get('/faqs',                  [WebsiteController::class, 'faqs'])->name('faqs');
+        Route::post('/faqs',                 [WebsiteController::class, 'faqStore'])->name('faqs.store');
+        Route::put('/faqs/{id}',             [WebsiteController::class, 'faqUpdate'])->name('faqs.update');
+        Route::delete('/faqs/{id}',          [WebsiteController::class, 'faqDelete'])->name('faqs.delete');
+
+        // Gallery
+        Route::get('/gallery',               [WebsiteController::class, 'gallery'])->name('gallery');
+        Route::post('/gallery',              [WebsiteController::class, 'galleryStore'])->name('gallery.store');
+        Route::put('/gallery/{id}',          [WebsiteController::class, 'galleryUpdate'])->name('gallery.update');
+        Route::delete('/gallery/{id}',       [WebsiteController::class, 'galleryDelete'])->name('gallery.delete');
+
+        // Site Settings
+        Route::get('/settings',              [WebsiteController::class, 'siteSettings'])->name('settings');
+        Route::post('/settings',             [WebsiteController::class, 'siteSettingsUpdate'])->name('settings.update');
+    });
 });
 
 // ─── TEACHER ROUTES ───────────────────────────────────────────────────────
@@ -188,9 +230,18 @@ Route::middleware(['auth', 'role:teacher', 'onboarded'])
 // ─── STAFF ROUTES ─────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:staff', 'onboarded'])
      ->prefix('staff')->name('staff.')->group(function () {
-    Route::get('/',      [StaffController::class, 'dashboard'])->name('dashboard');
-    Route::get('/leave', [StaffController::class, 'leave'])->name('leave');
+    Route::get('/',              [StaffController::class, 'dashboard'])->name('dashboard');
+    Route::get('/attendance',    [StaffController::class, 'attendance'])->name('attendance');
+    Route::get('/attendance/qr', [StaffController::class, 'attendanceQr'])->name('attendance.qr');
+    Route::get('/schedule',      [StaffController::class, 'schedule'])->name('schedule');
+    Route::get('/leave',         [StaffController::class, 'leave'])->name('leave');
+    Route::get('/tasks',         [StaffController::class, 'tasks'])->name('tasks');
+    Route::get('/performance',   [StaffController::class, 'performance'])->name('performance');
+    Route::get('/materials',     [StaffController::class, 'materials'])->name('materials');
+    Route::get('/notifications', [StaffController::class, 'notifications'])->name('notifications');
+    Route::get('/profile',       [StaffController::class, 'profile'])->name('profile');
 });
+
 
 // ─── STUDENT ROUTES ───────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:student', 'onboarded'])

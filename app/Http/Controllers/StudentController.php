@@ -2,38 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use Inertia\Inertia;
+
 class StudentController extends Controller
 {
-    public function dashboard()   { return view('student.dashboard'); }
+    public function dashboard()   { return Inertia::render('Student/Dashboard'); }
 
     // Profile
-    public function profile()     { return view('student.profile.index', ['active' => 'profile']); }
+    public function profile()     { return Inertia::render('Student/Profile'); }
 
     // Attendance
-    public function attendance()           { return view('student.attendance.index',      ['active' => 'attendance']); }
-    public function attendanceRecord()     { return view('student.attendance.record',     ['active' => 'attendance.record']); }
-    public function attendancePercentage() { return view('student.attendance.percentage', ['active' => 'attendance.percentage']); }
+    public function attendance()           { return Inertia::render('Student/Attendance/Index'); }
+    public function attendanceRecord()     { return Inertia::render('Student/Attendance/Record'); }
+    public function attendancePercentage() { return Inertia::render('Student/Attendance/Percentage'); }
 
     // Course Progress
-    public function progress()          { return view('student.progress.index',             ['active' => 'progress']); }
-    public function progressCompleted() { return view('student.progress.completed-modules', ['active' => 'progress.completed']); }
-    public function progressOverall()   { return view('student.progress.overall',            ['active' => 'progress.overall']); }
+    public function progress()          { return Inertia::render('Student/Progress/Index'); }
+    public function progressCompleted() { return Inertia::render('Student/Progress/Completed'); }
+    public function progressOverall()   { return Inertia::render('Student/Progress/Overall'); }
 
     // Classes
-    public function todayClasses() { return view('student.classes.today', ['active' => 'classes.today']); }
+    public function todayClasses() { return Inertia::render('Student/Classes/Today'); }
 
     // Assignments
-    public function assignments()       { return view('student.assignments.index',  ['active' => 'assignments']); }
-    public function assignmentsSubmit() { return view('student.assignments.submit', ['active' => 'assignments.submit']); }
+    public function assignments()       { return Inertia::render('Student/Assignments/Index'); }
+    public function assignmentsSubmit() { return Inertia::render('Student/Assignments/Submit'); }
 
     // Fees
-    public function fees()        { return view('student.fees.index',   ['active' => 'fees']); }
-    public function feesHistory() { return view('student.fees.history', ['active' => 'fees.history']); }
-    public function feesPay()     { return view('student.fees.pay',     ['active' => 'fees.pay']); }
+    public function fees()        { return Inertia::render('Student/Fees/Index'); }
+    public function feesHistory() { return Inertia::render('Student/Fees/History'); }
+    public function feesPay()     { return Inertia::render('Student/Fees/Pay'); }
 
     // Notifications
-    public function notifications() { return view('student.notifications.index', ['active' => 'notifications']); }
+    public function notifications() { return Inertia::render('Student/Notifications'); }
 
     // Certificates
-    public function certificates() { return view('student.certificates.index', ['active' => 'certificates']); }
+    public function certificates() { return Inertia::render('Student/Certificates'); }
 }

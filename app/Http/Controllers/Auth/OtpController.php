@@ -26,7 +26,7 @@ class OtpController extends Controller
         if (!session('otp_user_id')) {
             return redirect()->route('login')->with('error', 'Session expired. Please login again.');
         }
-        return view('public.verify');
+        return \Inertia\Inertia::render('Auth/Verify');
     }
 
     /**

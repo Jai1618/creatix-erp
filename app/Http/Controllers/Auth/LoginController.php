@@ -25,12 +25,11 @@ class LoginController extends Controller
      */
     public function showLoginForm(Request $request)
     {
-        // Already authenticated — redirect to dashboard
         if (auth()->check()) {
             return redirect()->to($this->redirectService->getRedirectAfterLogin(auth()->user()));
         }
 
-        return view('public.login', [
+        return \Inertia\Inertia::render('Auth/Login', [
             'selectedRole' => $request->query('role', 'admin'),
         ]);
     }

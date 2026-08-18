@@ -19,6 +19,7 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\StoreCourseRequest;
 
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 /**
  * AdminController — Core Controller for Admin Console.
@@ -42,7 +43,7 @@ class AdminController extends Controller
     // ─── CORE ────────────────────────────────────────────────────────────────
     public function dashboard()
     {
-        return view('admin.dashboard', [
+        return Inertia::render('Admin/Dashboard', [
             'stats'            => $this->dashboardService->getOverviewStats(),
             'attendanceChart'  => $this->dashboardService->getWeeklyAttendanceChart(),
             'staffBreakdown'   => $this->dashboardService->getStaffBreakdown(),
@@ -57,7 +58,7 @@ class AdminController extends Controller
         $role   = $request->query('role');
         $search = $request->query('search');
 
-        return view('admin.users', [
+        return Inertia::render('Admin/Users', [
             'users'      => $this->userService->getPaginatedUsers($role, $search),
             'roleCounts' => $this->userService->getRoleCounts(),
             'activeRole' => $role ?? 'all',
@@ -102,21 +103,21 @@ class AdminController extends Controller
 
     public function teachers(Request $request)
     {
-        return view('admin.teachers', [
+        return Inertia::render('Admin/Teachers', [
             'teachers' => $this->userService->getTeachersList($request->query('search')),
         ]);
     }
 
     public function students(Request $request)
     {
-        return view('admin.students', [
+        return Inertia::render('Admin/Students', [
             'students' => $this->userService->getStudentsList($request->query('search')),
         ]);
     }
 
     public function courses(Request $request)
     {
-        return view('admin.courses', [
+        return Inertia::render('Admin/Courses', [
             'courses'  => $this->courseService->getCourses($request->query('search')),
             'stats'    => $this->courseService->getCourseStats(),
             'branches' => $this->branchService->getAllBranches(),
@@ -169,12 +170,12 @@ class AdminController extends Controller
 
     public function courseShow($id)
     {
-        return view('admin.courses.show', ['id' => $id]);
+        return Inertia::render('Admin/Courses/Show', ['id' => $id]);
     }
 
     public function fees(Request $request)
     {
-        return view('admin.fees', [
+        return Inertia::render('Admin/Fees', [
             'invoices' => $this->feeService->getFeeInvoices($request->query('status')),
             'stats'    => $this->feeService->getFeeStats(),
             'payments' => $this->feeService->getRecentPayments(5),
@@ -183,7 +184,7 @@ class AdminController extends Controller
 
     public function reports()
     {
-        return view('admin.reports', [
+        return Inertia::render('Admin/Reports', [
             'quickReports' => $this->dashboardService->getQuickReports(),
             'overview'     => $this->dashboardService->getOverviewStats(),
         ]);
@@ -191,20 +192,20 @@ class AdminController extends Controller
 
     public function audit()
     {
-        return view('admin.audit', [
+        return Inertia::render('Admin/Audit', [
             'logs' => $this->auditService->getPaginatedAuditLogs(20),
         ]);
     }
 
     public function settings()
     {
-        return view('admin.settings');
+        return Inertia::render('Admin/Settings');
     }
 
     // ─── BRANCHES ────────────────────────────────────────────────────────────
     public function branches(Request $request)
     {
-        return view('admin.branches.index', [
+        return Inertia::render('Admin/Branches/Index', [
             'branches' => $this->branchService->getPaginatedBranches($request->query('search')),
             'stats'    => $this->branchService->getBranchStats(),
         ]);
@@ -240,8 +241,8 @@ class AdminController extends Controller
         return redirect()->back()->with('success', 'Branch deleted successfully.');
     }
 
-    public function branchRevenue()  { return view('admin.branches.revenue'); }
-    public function branchSettings() { return view('admin.branches.settings'); }
+    public function branchRevenue()  { return Inertia::render('Admin/Branches/Revenue'); }
+    public function branchSettings() { return Inertia::render('Admin/Branches/Settings'); }
 
     // ─── ADMISSION & CRM ─────────────────────────────────────────────────────
     public function crmLeads(Request $request)
@@ -251,7 +252,7 @@ class AdminController extends Controller
         $courseId = $request->query('course_id');
         $branchId = $request->query('branch_id');
 
-        return view('admin.crm.leads', [
+        return Inertia::render('Admin/Crm/Leads', [
             'leads'     => $this->crmLeadService->getPaginatedLeads($search, $status, $courseId, $branchId),
             'stats'     => $this->crmLeadService->getLeadStats(),
             'courses'   => $this->courseService->getCourses(),
@@ -306,7 +307,7 @@ class AdminController extends Controller
 
     public function crmFollowup(Request $request)
     {
-        return view('admin.crm.followup', [
+        return Inertia::render('Admin/Crm/Followup', [
             'followups' => $this->crmFollowupService->getPendingFollowups($request->query('branch_id')),
             'stats'     => $this->crmLeadService->getLeadStats(),
             'leads'     => $this->crmLeadService->getPaginatedLeads(perPage: 100),
@@ -315,7 +316,7 @@ class AdminController extends Controller
 
     public function crmRegistration(Request $request)
     {
-        return view('admin.crm.registration', [
+        return Inertia::render('Admin/Crm/Registration', [
             'convertedLeads' => $this->crmLeadService->getPaginatedLeads(status: 'converted'),
             'courses'        => $this->courseService->getCourses(),
             'batches'        => $this->courseService->getBatchesList(),
@@ -325,7 +326,7 @@ class AdminController extends Controller
 
     public function crmDocuments()
     {
-        return view('admin.crm.documents', [
+        return Inertia::render('Admin/Crm/Documents', [
             'convertedLeads' => $this->crmLeadService->getPaginatedLeads(status: 'converted'),
             'branches'       => $this->branchService->getAllBranches(),
         ]);
@@ -333,52 +334,52 @@ class AdminController extends Controller
 
     public function crmStatus()
     {
-        return view('admin.crm.status', [
+        return Inertia::render('Admin/Crm/Status', [
             'groupedLeads' => $this->crmLeadService->getLeadsGroupedByStatus(),
             'stats'        => $this->crmLeadService->getLeadStats(),
         ]);
     }
 
     // ─── STUDENT MANAGEMENT ──────────────────────────────────────────────────
-    public function studentProfile()    { return view('admin.students.profile'); }
-    public function studentBatch()      { return view('admin.students.batch-allocation'); }
-    public function studentAttendance() { return view('admin.students.attendance-report'); }
-    public function studentProgress()   { return view('admin.students.progress'); }
-    public function studentCerts()      { return view('admin.students.certificates'); }
-    public function studentDocs()       { return view('admin.students.documents'); }
+    public function studentProfile()    { return Inertia::render('Admin/Students/Profile'); }
+    public function studentBatch()      { return Inertia::render('Admin/Students/BatchAllocation'); }
+    public function studentAttendance() { return Inertia::render('Admin/Students/AttendanceReport'); }
+    public function studentProgress()   { return Inertia::render('Admin/Students/Progress'); }
+    public function studentCerts()      { return Inertia::render('Admin/Students/Certificates'); }
+    public function studentDocs()       { return Inertia::render('Admin/Students/Documents'); }
 
     // ─── STAFF MANAGEMENT ────────────────────────────────────────────────────
-    public function staffProfile()     { return view('admin.staff.profile'); }
-    public function staffQR()          { return view('admin.staff.qr-attendance'); }
-    public function staffLeave()       { return view('admin.staff.leave'); }
-    public function staffPerformance() { return view('admin.staff.performance'); }
+    public function staffProfile()     { return Inertia::render('Admin/Staff/Profile'); }
+    public function staffQR()          { return Inertia::render('Admin/Staff/QrAttendance'); }
+    public function staffLeave()       { return Inertia::render('Admin/Staff/Leave'); }
+    public function staffPerformance() { return Inertia::render('Admin/Staff/Performance'); }
 
     // ─── COURSE & BATCH ──────────────────────────────────────────────────────
-    public function courseBatches()        { return view('admin.courses.batches'); }
-    public function courseTimetable()      { return view('admin.courses.timetable'); }
-    public function courseTeacherAlloc()   { return view('admin.courses.teacher-allocation'); }
+    public function courseBatches()        { return Inertia::render('Admin/Courses/Batches'); }
+    public function courseTimetable()      { return Inertia::render('Admin/Courses/Timetable'); }
+    public function courseTeacherAlloc()   { return Inertia::render('Admin/Courses/TeacherAllocation'); }
 
     // ─── FEE MANAGEMENT ──────────────────────────────────────────────────────
-    public function feePending()   { return view('admin.fees.pending'); }
-    public function feeDiscounts() { return view('admin.fees.discounts'); }
-    public function feeReceipts()  { return view('admin.fees.receipts'); }
-    public function feeOnline()    { return view('admin.fees.online-payments'); }
+    public function feePending()   { return Inertia::render('Admin/Fees/Pending'); }
+    public function feeDiscounts() { return Inertia::render('Admin/Fees/Discounts'); }
+    public function feeReceipts()  { return Inertia::render('Admin/Fees/Receipts'); }
+    public function feeOnline()    { return Inertia::render('Admin/Fees/OnlinePayments'); }
 
     // ─── ATTENDANCE ──────────────────────────────────────────────────────────
-    public function attendanceStudent() { return view('admin.attendance.student'); }
-    public function attendanceStaff()   { return view('admin.attendance.staff'); }
-    public function attendanceReports() { return view('admin.attendance.reports'); }
+    public function attendanceStudent() { return Inertia::render('Admin/Attendance/Student'); }
+    public function attendanceStaff()   { return Inertia::render('Admin/Attendance/Staff'); }
+    public function attendanceReports() { return Inertia::render('Admin/Attendance/Reports'); }
 
     // ─── LMS ─────────────────────────────────────────────────────────────────
-    public function lmsModules()     { return view('admin.lms.modules'); }
-    public function lmsMaterials()   { return view('admin.lms.materials'); }
-    public function lmsAssignments() { return view('admin.lms.assignments'); }
-    public function lmsQuizzes()     { return view('admin.lms.quizzes'); }
-    public function lmsProgress()    { return view('admin.lms.progress'); }
+    public function lmsModules()     { return Inertia::render('Admin/Lms/Modules'); }
+    public function lmsMaterials()   { return Inertia::render('Admin/Lms/Materials'); }
+    public function lmsAssignments() { return Inertia::render('Admin/Lms/Assignments'); }
+    public function lmsQuizzes()     { return Inertia::render('Admin/Lms/Quizzes'); }
+    public function lmsProgress()    { return Inertia::render('Admin/Lms/Progress'); }
 
     // ─── PLACEMENT ───────────────────────────────────────────────────────────
-    public function placementResume()      { return view('admin.placement.resume'); }
-    public function placementInterviews()  { return view('admin.placement.interviews'); }
-    public function placementStatus()      { return view('admin.placement.status'); }
-    public function placementCompanies()   { return view('admin.placement.companies'); }
+    public function placementResume()      { return Inertia::render('Admin/Placement/Resume'); }
+    public function placementInterviews()  { return Inertia::render('Admin/Placement/Interviews'); }
+    public function placementStatus()      { return Inertia::render('Admin/Placement/Status'); }
+    public function placementCompanies()   { return Inertia::render('Admin/Placement/Companies'); }
 }
