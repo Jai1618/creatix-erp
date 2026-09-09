@@ -1,59 +1,169 @@
-import React from 'react';
+import React, { useState } from 'react';
 import TeacherLayout from '@/Layouts/TeacherLayout';
+import { Link } from '@inertiajs/react';
 
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-const schedule = {
-    'Mon': [
-        { time: '09:00', batch: 'FS-Nov23', subject: 'HTML & CSS', room: 'Lab A', color: 'indigo' },
-        { time: '14:00', batch: 'WD-Jan24', subject: 'React Basics', room: 'Lab A', color: 'violet' },
-    ],
-    'Tue': [
-        { time: '11:00', batch: 'DS-Oct23', subject: 'Python Intro', room: 'Lab B', color: 'cyan' },
-        { time: '10:00', batch: 'BE-Feb24', subject: 'Node.js APIs', room: 'Lab B', color: 'emerald' },
-    ],
-    'Wed': [
-        { time: '09:00', batch: 'FS-Nov23', subject: 'JavaScript ES6', room: 'Lab C', color: 'indigo' },
-        { time: '14:00', batch: 'WD-Jan24', subject: 'CSS Grid', room: 'Lab A', color: 'violet' },
-    ],
-    'Thu': [
-        { time: '11:00', batch: 'DS-Oct23', subject: 'NumPy & Pandas', room: 'Lab B', color: 'cyan' },
-    ],
-    'Fri': [
-        { time: '09:00', batch: 'FS-Nov23', subject: 'React Advanced', room: 'Lab A', color: 'indigo' },
-        { time: '16:00', batch: 'ML-Mar24', subject: 'ML Intro', room: 'Lab C', color: 'amber' },
-    ],
-};
+export default function Schedule({ days = [], activeDay = 'Monday', weeklyTimetable = {} }) {
+    const [currentDay, setCurrentDay] = useState(activeDay);
+    const [selectedType, setSelectedType] = useState('All');
 
-export default function Schedule() {
+    const daySlots = weeklyTimetable[currentDay] || [];
+    const types = ['All', 'Practical Lab', 'Workshop', 'Theory', 'Sprint', 'Mentoring'];
+
+    const filteredSlots = daySlots.filter(s => {
+        if (selectedType === 'All') return true;
+        return s.type.toLowerCase().includes(selectedType.toLowerCase());
+    });
+
     return (
-        <TeacherLayout activePage="classes.schedule" pageTitle="Class Schedule">
-            <div className="mb-8">
-                <h2 className="font-headline text-2xl font-bold text-white">Class Schedule</h2>
-                <p className="text-slate-400 text-sm mt-1">Weekly class timetable across all your assigned batches</p>
-            </div>
-            <div className="glass-card rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-white/10 bg-[#1A1A2E]/50">
-                    <h4 className="font-headline font-bold text-white text-sm">Weekly Timetable – July 2026</h4>
+        <TeacherLayout activePage="classes.schedule" pageTitle="Faculty Timetable & Schedule">
+            <div className="max-w-7xl mx-auto space-y-6 pb-8 w-full min-w-0">
+                {/* Header Banner */}
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] border border-slate-700/80 shadow-lg w-full min-w-0">
+                    <div className="space-y-1 min-w-0">
+                        <span className="text-indigo-400 text-xs font-bold uppercase tracking-wider">Weekly Academic Schedule</span>
+                        <h2 className="text-2xl sm:text-3xl font-headline font-extrabold text-white tracking-tight">
+                            Timetable & Lecture Slots
+                        </h2>
+                        <p className="text-slate-300 text-xs sm:text-sm">View your assigned laboratory hours, lecture rooms, and mentoring sessions.</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button 
+                            onClick={() => window.print()}
+                            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                            <span className="material-symbols-outlined text-[18px]">print</span>
+                            Print Timetable
+                        </button>
+                        <Link 
+                            href="/teacher/classes/start"
+                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 flex items-center gap-2 transition-all"
+                        >
+                            <span className="material-symbols-outlined text-[18px]">play_circle</span>
+                            Start Today's Class
+                        </Link>
+                    </div>
                 </div>
-                <div className="grid grid-cols-5 divide-x divide-white/5">
-                    {days.map(day => (
-                        <div key={day} className="min-h-64">
-                            <div className="px-3 py-2.5 border-b border-white/10 bg-[#1A1A2E]/30 text-center">
-                                <div className="text-xs font-bold text-slate-300">{day}</div>
-                            </div>
-                            <div className="p-2 space-y-2">
-                                {(schedule[day] || []).map((cls, i) => (
-                                    <div key={i} className={`p-2 rounded-lg bg-${cls.color}-500/10 border border-${cls.color}-500/20`}>
-                                        <div className="text-[10px] font-mono text-slate-400">{cls.time}</div>
-                                        <div className={`text-xs font-bold text-${cls.color}-400`}>{cls.batch}</div>
-                                        <div className="text-[10px] text-slate-400 mt-0.5 leading-tight">{cls.subject}</div>
-                                        <div className="text-[9px] text-slate-600 mt-0.5">{cls.room}</div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+
+                {/* Day Navigation Grid: 2 cols on mobile, 3 cols on tablet, 6 cols on desktop (No overflow/cutoff) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 w-full min-w-0">
+                    {days.map((day) => {
+                        const count = (weeklyTimetable[day] || []).length;
+                        const isSelected = currentDay === day;
+                        return (
+                            <button
+                                key={day}
+                                onClick={() => setCurrentDay(day)}
+                                className={`p-3 rounded-xl font-bold text-xs flex flex-col sm:flex-row items-center justify-between gap-1.5 transition-all w-full cursor-pointer min-w-0 ${
+                                    isSelected
+                                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 scale-[1.02] border border-indigo-400/40'
+                                        : 'bg-[#0F172A] border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80'
+                                }`}
+                            >
+                                <div className="flex items-center gap-1.5 truncate">
+                                    <span className="material-symbols-outlined text-[16px] shrink-0">calendar_today</span>
+                                    <span className="truncate">{day}</span>
+                                </div>
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
+                                    isSelected ? 'bg-indigo-800/90 text-indigo-100' : 'bg-slate-800 text-slate-400'
+                                }`}>
+                                    {count} {count === 1 ? 'Slot' : 'Slots'}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Type Filters with Wrap */}
+                <div className="flex flex-wrap items-center gap-2 bg-[#0F172A] p-3.5 rounded-2xl border border-slate-700/80 w-full min-w-0">
+                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-2">Filter Type:</span>
+                    {types.map((type) => (
+                        <button
+                            key={type}
+                            onClick={() => setSelectedType(type)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                selectedType === type
+                                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
+                                    : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                            }`}
+                        >
+                            {type}
+                        </button>
                     ))}
                 </div>
+
+                {/* Schedule List for Selected Day */}
+                {filteredSlots.length === 0 ? (
+                    <div className="p-10 text-center rounded-2xl bg-[#0F172A] border border-slate-800 text-slate-400 space-y-3 w-full">
+                        <span className="material-symbols-outlined text-4xl text-slate-600">event_busy</span>
+                        <p className="text-sm font-semibold">No lecture sessions scheduled for {currentDay} under "{selectedType}".</p>
+                    </div>
+                ) : (
+                    <div className="space-y-4 w-full min-w-0">
+                        {filteredSlots.map((slot, i) => (
+                            <div 
+                                key={i}
+                                className="p-4 sm:p-5 rounded-2xl bg-[#0F172A] border border-slate-700/80 hover:border-indigo-500/50 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all group w-full min-w-0"
+                            >
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0 flex-1">
+                                    {/* Time Box */}
+                                    <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-[#1E293B] border border-slate-700/80 text-center shrink-0 sm:w-40">
+                                        <div className="flex sm:flex-col items-center justify-center gap-1.5 sm:gap-0.5">
+                                            <span className="material-symbols-outlined text-indigo-400 text-[18px] mb-0.5">schedule</span>
+                                            <div className="text-xs font-mono font-bold text-white tracking-tight">{slot.time}</div>
+                                        </div>
+                                        <span className="text-[10px] text-slate-400 font-semibold block mt-0.5">Duration: 90m</span>
+                                    </div>
+
+                                    {/* Details */}
+                                    <div className="space-y-1.5 min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="px-2.5 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 font-mono text-xs font-bold shrink-0">
+                                                {slot.batch}
+                                            </span>
+                                            <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                                                slot.type.includes('Lab') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/25' :
+                                                slot.type.includes('Workshop') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' :
+                                                slot.type.includes('Mentoring') ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' :
+                                                'bg-violet-500/15 text-violet-300 border border-violet-500/25'
+                                            }`}>
+                                                {slot.type}
+                                            </span>
+                                            {slot.status === 'Ongoing' && (
+                                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/40 animate-pulse shrink-0">
+                                                    Live Now
+                                                </span>
+                                            )}
+                                        </div>
+                                        <h3 className="text-base font-bold text-white group-hover:text-indigo-300 transition-colors break-words">
+                                            {slot.subject}
+                                        </h3>
+                                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                                            <span className="material-symbols-outlined text-[16px] text-slate-400 shrink-0">room</span>
+                                            <span className="truncate">{slot.room}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex flex-wrap items-center gap-2.5 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-800">
+                                    <Link 
+                                        href="/teacher/attendance/student"
+                                        className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all text-center flex-1 sm:flex-none"
+                                    >
+                                        Attendance
+                                    </Link>
+                                    <Link 
+                                        href="/teacher/classes/start"
+                                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-md shadow-indigo-600/25 flex items-center justify-center gap-1.5 flex-1 sm:flex-none"
+                                    >
+                                        <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                                        Start Class
+                                    </Link>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </TeacherLayout>
     );

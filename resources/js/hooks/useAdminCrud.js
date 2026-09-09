@@ -4,20 +4,19 @@ import { router } from '@inertiajs/react';
 /**
  * useAdminCrud — Reusable hook for all admin CRUD pages.
  *
- * Code Reusability: Eliminates duplicate state + handler logic across
- * HeroSlides, Testimonials, FAQs, Gallery admin pages.
- *
- * DRY Principle: One hook to rule them all.
- *
- * @param {string} routePrefix  - e.g. 'admin.website.hero-slides'
+ * @param {string} endpoint     - e.g. '/admin/website/testimonials'
+ * @param {string} routePrefix  - fallback e.g. 'admin.website.testimonials'
  * @param {Array}  initialData  - Initial items from Inertia props
  */
-export function useAdminCrud({ routePrefix, initialData = [] }) {
+export function useAdminCrud({ endpoint, routePrefix, initialData = [] }) {
     const [items, setItems]       = useState(initialData);
     const [modalOpen, setModalOpen] = useState(false);
     const [editItem, setEditItem]   = useState(null);     // null = creating new
     const [isLoading, setIsLoading] = useState(false);
     const [flash, setFlash]         = useState(null);
+
+    // Resolve URL base endpoint
+    const baseEndpoint = endpoint || (routePrefix ? (routePrefix.startsWith('/') ? routePrefix : '/' + routePrefix.replace(/\./g, '/')) : '');
 
     // ─── Modal Controls ───────────────────────────────────────────────────────
 
@@ -43,7 +42,7 @@ export function useAdminCrud({ routePrefix, initialData = [] }) {
      */
     const handleStore = useCallback((data, onSuccess) => {
         setIsLoading(true);
-        router.post(route(`${routePrefix}.store`), data, {
+        router.post(baseEndpoint, data, {
             onSuccess: () => {
                 closeModal();
                 onSuccess?.();
@@ -53,14 +52,14 @@ export function useAdminCrud({ routePrefix, initialData = [] }) {
             onFinish: () => setIsLoading(false),
             preserveScroll: true,
         });
-    }, [routePrefix, closeModal]);
+    }, [baseEndpoint, closeModal]);
 
     /**
      * Update existing item — PUT to update route.
      */
     const handleUpdate = useCallback((id, data, onSuccess) => {
         setIsLoading(true);
-        router.put(route(`${routePrefix}.update`, id), data, {
+        router.put(`${baseEndpoint}/${id}`, data, {
             onSuccess: () => {
                 closeModal();
                 onSuccess?.();
@@ -70,7 +69,7 @@ export function useAdminCrud({ routePrefix, initialData = [] }) {
             onFinish: () => setIsLoading(false),
             preserveScroll: true,
         });
-    }, [routePrefix, closeModal]);
+    }, [baseEndpoint, closeModal]);
 
     /**
      * Delete an item — DELETE with browser confirm dialog.
@@ -82,7 +81,7 @@ export function useAdminCrud({ routePrefix, initialData = [] }) {
         // Optimistic remove
         setItems(prev => prev.filter(item => item.id !== id));
 
-        router.delete(route(`${routePrefix}.delete`, id), {
+        router.delete(`${baseEndpoint}/${id}`, {
             onError: () => {
                 // Rollback — reload page to get fresh data
                 router.reload({ preserveScroll: true });
@@ -91,16 +90,16 @@ export function useAdminCrud({ routePrefix, initialData = [] }) {
             onSuccess: () => setFlash({ type: 'success', message: 'Deleted successfully.' }),
             preserveScroll: true,
         });
-    }, [routePrefix]);
+    }, [baseEndpoint]);
 
     /**
      * Toggle is_active status inline — PUT with just the flag.
      */
     const handleToggle = useCallback((id, currentStatus) => {
-        router.put(route(`${routePrefix}.update`, id), { is_active: !currentStatus }, {
+        router.put(`${baseEndpoint}/${id}`, { is_active: !currentStatus }, {
             preserveScroll: true,
         });
-    }, [routePrefix]);
+    }, [baseEndpoint]);
 
     return {
         items,

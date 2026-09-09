@@ -205,41 +205,81 @@ Route::middleware(['auth', 'role:teacher', 'onboarded'])
      ->prefix('teacher')->name('teacher.')->group(function () {
 
     Route::get('/',           [TeacherController::class, 'dashboard'])->name('dashboard');
-    Route::get('/grading',    [TeacherController::class, 'grading'])->name('grading');
 
-    Route::get('/classes/batches',  [TeacherController::class, 'classBatches'])->name('classes.batches');
-    Route::get('/classes/schedule', [TeacherController::class, 'classSchedule'])->name('classes.schedule');
-    Route::get('/classes/start',    [TeacherController::class, 'startClass'])->name('classes.start');
+    // Class Management
+    Route::get('/classes/batches',        [TeacherController::class, 'classBatches'])->name('classes.batches');
+    Route::get('/classes/schedule',       [TeacherController::class, 'classSchedule'])->name('classes.schedule');
+    Route::get('/classes/start',          [TeacherController::class, 'startClass'])->name('classes.start');
+    Route::post('/classes/end-session',   [TeacherController::class, 'endClassSession'])->name('classes.end-session');
 
+    // Attendance Management
     Route::get('/attendance/student',         [TeacherController::class, 'studentAttendance'])->name('attendance.student');
+    Route::post('/attendance/student/save',   [TeacherController::class, 'saveStudentAttendance'])->name('attendance.student.save');
     Route::get('/attendance/student-report',  [TeacherController::class, 'studentAttendanceReport'])->name('attendance.student-report');
     Route::get('/attendance/teacher-checkin', [TeacherController::class, 'teacherCheckin'])->name('attendance.teacher-checkin');
+    Route::post('/attendance/teacher-checkin',[TeacherController::class, 'recordTeacherCheckin'])->name('attendance.teacher-checkin.post');
     Route::get('/attendance/teacher-checkout',[TeacherController::class, 'teacherCheckout'])->name('attendance.teacher-checkout');
+    Route::post('/attendance/teacher-checkout',[TeacherController::class, 'recordTeacherCheckout'])->name('attendance.teacher-checkout.post');
 
-    Route::get('/assignments',            [TeacherController::class, 'assignments'])->name('assignments');
-    Route::get('/assignments/submissions',[TeacherController::class, 'viewSubmissions'])->name('assignments.submissions');
+    // Assignment Management
+    Route::get('/assignments',                     [TeacherController::class, 'assignments'])->name('assignments');
+    Route::post('/assignments',                    [TeacherController::class, 'storeAssignment'])->name('assignments.store');
+    Route::delete('/assignments/{id}',             [TeacherController::class, 'deleteAssignment'])->name('assignments.delete');
+    Route::get('/assignments/submissions',         [TeacherController::class, 'viewSubmissions'])->name('assignments.submissions');
+    Route::post('/assignments/submissions/{id}/grade', [TeacherController::class, 'gradeSubmission'])->name('assignments.submissions.grade');
 
+    // Student Progress & Marks
     Route::get('/progress/marks',    [TeacherController::class, 'marksEntry'])->name('progress.marks');
+    Route::post('/progress/marks',   [TeacherController::class, 'saveMarks'])->name('progress.marks.save');
     Route::get('/progress/remarks',  [TeacherController::class, 'remarks'])->name('progress.remarks');
+    Route::post('/progress/remarks', [TeacherController::class, 'saveRemark'])->name('progress.remarks.save');
     Route::get('/progress/tracking', [TeacherController::class, 'progressTracking'])->name('progress.tracking');
 
-    Route::get('/tests/create',  [TeacherController::class, 'createTest'])->name('tests.create');
-    Route::get('/tests/results', [TeacherController::class, 'manageResults'])->name('tests.results');
+    // Test & Assessment
+    Route::get('/tests/create',                    [TeacherController::class, 'createTest'])->name('tests.create');
+    Route::post('/tests/create',                   [TeacherController::class, 'storeTest'])->name('tests.store');
+    Route::get('/tests/results',                   [TeacherController::class, 'manageResults'])->name('tests.results');
+    Route::post('/tests/results/{id}/publish',     [TeacherController::class, 'togglePublishResults'])->name('tests.results.publish');
+
+    // Grading & Grade Book
+    Route::get('/grading',                         [TeacherController::class, 'grading'])->name('grading');
+    Route::post('/grading/{studentId}',            [TeacherController::class, 'updateGradeRecord'])->name('grading.update');
 });
 
 // ─── STAFF ROUTES ─────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:staff', 'onboarded'])
      ->prefix('staff')->name('staff.')->group(function () {
     Route::get('/',              [StaffController::class, 'dashboard'])->name('dashboard');
-    Route::get('/attendance',    [StaffController::class, 'attendance'])->name('attendance');
-    Route::get('/attendance/qr', [StaffController::class, 'attendanceQr'])->name('attendance.qr');
-    Route::get('/schedule',      [StaffController::class, 'schedule'])->name('schedule');
-    Route::get('/leave',         [StaffController::class, 'leave'])->name('leave');
-    Route::get('/tasks',         [StaffController::class, 'tasks'])->name('tasks');
-    Route::get('/performance',   [StaffController::class, 'performance'])->name('performance');
-    Route::get('/materials',     [StaffController::class, 'materials'])->name('materials');
-    Route::get('/notifications', [StaffController::class, 'notifications'])->name('notifications');
-    Route::get('/profile',       [StaffController::class, 'profile'])->name('profile');
+    
+    // Attendance
+    Route::get('/attendance',          [StaffController::class, 'attendance'])->name('attendance');
+    Route::post('/attendance/clock',   [StaffController::class, 'clockToggle'])->name('attendance.clock');
+    Route::get('/attendance/qr',       [StaffController::class, 'attendanceQr'])->name('attendance.qr');
+    Route::post('/attendance/qr-scan', [StaffController::class, 'qrScan'])->name('attendance.qr-scan');
+
+    // Schedule & Work
+    Route::get('/schedule',            [StaffController::class, 'schedule'])->name('schedule');
+    
+    // Leave Management
+    Route::get('/leave',               [StaffController::class, 'leave'])->name('leave');
+    Route::post('/leave',              [StaffController::class, 'applyLeave'])->name('leave.apply');
+
+    // Tasks
+    Route::get('/tasks',               [StaffController::class, 'tasks'])->name('tasks');
+    Route::post('/tasks/{id}/toggle',  [StaffController::class, 'toggleTask'])->name('tasks.toggle');
+
+    // Performance & Content
+    Route::get('/performance',         [StaffController::class, 'performance'])->name('performance');
+    Route::get('/materials',           [StaffController::class, 'materials'])->name('materials');
+    Route::post('/materials',          [StaffController::class, 'uploadMaterial'])->name('materials.upload');
+
+    // Notifications
+    Route::get('/notifications',             [StaffController::class, 'notifications'])->name('notifications');
+    Route::patch('/notifications/{id}/read', [StaffController::class, 'markNotificationRead'])->name('notifications.read');
+
+    // Profile
+    Route::get('/profile',             [StaffController::class, 'profile'])->name('profile');
+    Route::put('/profile',             [StaffController::class, 'updateProfile'])->name('profile.update');
 });
 
 
@@ -269,6 +309,14 @@ Route::middleware(['auth', 'role:student', 'onboarded'])
 
     Route::get('/notifications',        [StudentController::class, 'notifications'])->name('notifications');
     Route::get('/certificates',         [StudentController::class, 'certificates'])->name('certificates');
+
+    // ─── LMS ──────────────────────────────────────────────────────────────
+    Route::get('/lms',                                              [StudentController::class, 'lmsCourses'])->name('lms.index');
+    Route::get('/lms/{courseId}',                                   [StudentController::class, 'lmsCourseDetail'])->name('lms.show');
+    Route::get('/lms/{courseId}/learn/{lessonId}',                  [StudentController::class, 'lmsLearn'])->name('lms.learn');
+    Route::get('/lms/{courseId}/quiz/{moduleId}',                   [StudentController::class, 'lmsQuiz'])->name('lms.quiz');
+    Route::post('/lms/{courseId}/lesson/{lessonId}/complete',       [StudentController::class, 'lmsLessonComplete'])->name('lms.lesson.complete');
+    Route::post('/lms/{courseId}/quiz/{moduleId}/submit',           [StudentController::class, 'lmsQuizSubmit'])->name('lms.quiz.submit');
 });
 
 // ─── RECEPTIONIST / HR ROUTES ─────────────────────────────────────────────

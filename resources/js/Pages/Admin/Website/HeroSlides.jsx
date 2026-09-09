@@ -19,7 +19,7 @@ export default function HeroSlides({ slides = [], courses = [] }) {
     const [form, setForm] = useState(EMPTY_FORM);
 
     const { modalOpen, editItem, isLoading, openAdd, openEdit, closeModal, handleStore, handleUpdate, handleDelete, handleToggle } =
-        useAdminCrud({ routePrefix: 'admin.website', initialData: slides });
+        useAdminCrud({ endpoint: '/admin/website/hero-slides', initialData: slides });
 
     const onOpenEdit = (item) => {
         setForm({

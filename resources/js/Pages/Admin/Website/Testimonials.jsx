@@ -13,7 +13,7 @@ export default function Testimonials({ testimonials = [], courses = [] }) {
     const [form, setForm] = useState(EMPTY_FORM);
 
     const { modalOpen, editItem, isLoading, openAdd, openEdit, closeModal, handleStore, handleUpdate, handleDelete, handleToggle } =
-        useAdminCrud({ routePrefix: 'admin.website', initialData: testimonials });
+        useAdminCrud({ endpoint: '/admin/website/testimonials', initialData: testimonials });
 
     const onOpenEdit  = (item) => { setForm({ ...EMPTY_FORM, ...item }); openEdit(item); };
     const onOpenAdd   = () => { setForm(EMPTY_FORM); openAdd(); };

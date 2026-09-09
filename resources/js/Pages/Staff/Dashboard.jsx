@@ -2,174 +2,178 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import StaffLayout from '@/Layouts/StaffLayout';
 
-export default function Dashboard() {
+export default function Dashboard({ stats = {}, scheduleRows = [], notifications = [], deadlines = [] }) {
     const { auth } = usePage().props;
     const user = auth?.user;
-    const userName = user?.name || 'Rahul Verma';
+    const userName = user?.name || 'Staff Member';
 
     const todayDateStr = new Date().toLocaleDateString('en-US', {
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
 
-    const scheduleRows = [
-        { time: '09:00 - 10:30', subject: 'Data Structures & Algorithms', code: 'CS-301 • Section A', location: 'Block B, Room 204', status: 'Done', color: 'emerald' },
-        { time: '11:00 - 12:30', subject: 'Database Management Systems', code: 'CS-304 • Section B', location: 'Main Lab, Floor 1', status: 'Ongoing', color: 'accent', animate: true },
-        { time: '14:00 - 15:00', subject: 'Department Sync & Curriculum Meeting', code: 'Weekly Sync', location: 'Conference Room C', status: 'Upcoming', color: 'primary' },
-        { time: '15:30 - 17:00', subject: 'Student Mentoring Session', code: 'Final Year Projects', location: 'Staff Cabin 12', status: 'Upcoming', color: 'primary' },
-    ];
+    const sessionsCount = stats?.sessionsToday ?? (scheduleRows?.length || 4);
+    const pendingTasks = stats?.pendingTasks ?? 3;
+    const highPriorityTasks = stats?.highPriorityTasks ?? 1;
+    const leaveBal = stats?.leaveBalance ?? 8;
+    const attRate = stats?.attendanceRate ?? '94%';
+    const isClockedIn = stats?.clockedIn ?? true;
 
-    const notifications = [
+    const notifsList = notifications.length > 0 ? notifications : [
         { id: 1, title: 'Faculty Meeting Rescheduled', text: "Tomorrow's sync moved to 3:00 PM in Main Hall.", time: '10 mins ago', icon: 'campaign', color: 'blue' },
-        { id: 2, title: 'Leave Application Approved', text: 'Your casual leave request for Oct 26 has been approved.', time: '2 hours ago', icon: 'fact_check', color: 'emerald' },
-        { id: 3, title: 'New Assignments Submitted', text: "15 students submitted 'DSA Assignment 2'.", time: 'Yesterday', icon: 'assignment_add', color: 'indigo' },
+        { id: 2, title: 'Leave Application Approved', text: 'Your casual leave request has been approved.', time: '2 hours ago', icon: 'fact_check', color: 'emerald' },
+        { id: 3, title: 'New Assignments Submitted', text: "Students submitted course assignments.", time: 'Yesterday', icon: 'assignment_add', color: 'indigo' },
     ];
 
-    const deadlines = [
-        { title: 'Mid-Term Grades Submission', status: 'Due Soon', statusColor: 'red', date: 'Oct 26, 2023', desc: 'Finalize and upload all mid-term grades for CS-301 and CS-304 to central portal.' },
-        { title: 'Research Proposal Draft', status: 'Pending', statusColor: 'amber', date: 'Oct 30, 2023', desc: 'Submit draft for the upcoming AI in Education conference paper.' },
-        { title: 'Department Review Meeting', status: 'Scheduled', statusColor: 'slate', date: 'Nov 02, 2023', desc: 'Monthly curriculum review and planning for next semester.' },
+    const deadlinesList = deadlines.length > 0 ? deadlines : [
+        { title: 'Mid-Term Grades Submission', status: 'Due Soon', statusColor: 'red', date: 'Oct 26, 2026', desc: 'Finalize and upload all mid-term grades.' },
+        { title: 'Research Proposal Draft', status: 'Pending', statusColor: 'amber', date: 'Oct 30, 2026', desc: 'Submit draft for review.' },
+        { title: 'Department Review Meeting', status: 'Scheduled', statusColor: 'slate', date: 'Nov 02, 2026', desc: 'Monthly curriculum review.' },
+    ];
+
+    const schedulesList = scheduleRows.length > 0 ? scheduleRows : [
+        { time: '09:00 - 10:30', subject: 'Data Structures & Algorithms', code: 'CS-301 • Section A', location: 'Block B, Room 204', status: 'Done', color: 'emerald' },
+        { time: '11:00 - 12:30', subject: 'Database Management Systems', code: 'CS-304 • Section B', location: 'Main Lab, Floor 1', status: 'Ongoing', color: 'cyan', animate: true },
+        { time: '14:00 - 15:00', subject: 'Department Sync & Curriculum Meeting', code: 'Weekly Sync', location: 'Conference Room C', status: 'Upcoming', color: 'indigo' },
+        { time: '15:30 - 17:00', subject: 'Student Mentoring Session', code: 'Final Year Projects', location: 'Staff Cabin 12', status: 'Upcoming', color: 'indigo' },
     ];
 
     return (
         <StaffLayout activePage="dashboard" pageTitle="Staff Dashboard">
             <div className="max-w-7xl mx-auto space-y-8 pb-8">
                 {/* Hero Greeting */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] border border-slate-700/80 shadow-lg">
                     <div>
-                        <p className="text-slate-400 text-sm font-medium mb-1">{todayDateStr}</p>
-                        <h2 className="text-3xl font-headline font-bold text-white tracking-tight">
-                            Good Morning, {userName.split(' ')[0]}! 👋
+                        <p className="text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1">{todayDateStr}</p>
+                        <h2 className="text-3xl font-headline font-extrabold text-white tracking-tight">
+                            Welcome Back, {userName.split(' ')[0]}! 👋
                         </h2>
+                        <p className="text-slate-300 text-sm mt-1">Here is your daily academic activity overview and schedule.</p>
                     </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                        <span className="flex items-center text-cyan-400 bg-cyan-400/10 px-3 py-1.5 rounded-full border border-cyan-400/20">
-                            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse mr-2"></span>
-                            Online & Ready
+                    <div className="flex items-center space-x-2 text-sm shrink-0">
+                        <span className={`flex items-center px-4 py-2 rounded-xl font-bold border ${isClockedIn ? 'text-emerald-300 bg-emerald-950/80 border-emerald-500/50 shadow-md shadow-emerald-950/30' : 'text-slate-300 bg-slate-800 border-slate-700'}`}>
+                            <span className={`w-2.5 h-2.5 rounded-full mr-2.5 ${isClockedIn ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`}></span>
+                            {isClockedIn ? 'Checked In (Active Duty)' : 'Shift Not Started'}
                         </span>
                     </div>
                 </div>
 
-                {/* 4 Stats Cards (Bento style) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {/* 4 Stats Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     {/* Stat 1 */}
-                    <div className="glass-card p-5 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl group-hover:bg-indigo-500/20 transition-all"></div>
-                        <div className="flex justify-between items-start mb-4 relative z-10">
-                            <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">Today's Sessions</p>
-                            <span className="material-symbols-outlined text-indigo-400 bg-indigo-500/10 p-1.5 rounded text-[20px]">school</span>
+                    <div className="bg-[#0F172A] border border-slate-700/80 hover:border-cyan-500/50 rounded-2xl p-5 shadow-lg relative overflow-hidden group transition-all">
+                        <div className="flex justify-between items-start mb-4">
+                            <p className="text-xs uppercase tracking-wider font-bold text-slate-300">Today's Sessions</p>
+                            <span className="material-symbols-outlined text-cyan-400 bg-cyan-500/15 border border-cyan-500/30 p-2 rounded-xl text-[20px]">school</span>
                         </div>
-                        <div className="flex items-baseline space-x-2 relative z-10">
-                            <h3 className="text-4xl font-headline font-bold text-white">4</h3>
-                            <span className="text-xs text-slate-400 font-medium">Sessions</span>
+                        <div className="flex items-baseline space-x-2">
+                            <h3 className="text-4xl font-headline font-bold text-white">{sessionsCount}</h3>
+                            <span className="text-xs text-slate-300 font-semibold">Classes / Labs</span>
                         </div>
-                        <div className="mt-3 relative z-10 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                            <div className="h-full bg-indigo-500 w-1/2 rounded-full"></div>
+                        <div className="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div className="h-full bg-cyan-400 w-1/2 rounded-full shadow-[0_0_8px_rgba(0,163,255,0.8)]"></div>
                         </div>
-                        <p className="text-xs text-slate-400 mt-2 relative z-10">1 completed, 3 remaining</p>
+                        <p className="text-xs text-slate-300 font-medium mt-2.5">{schedulesList.filter(s => s.status === 'Done').length} completed, {schedulesList.filter(s => s.status !== 'Done').length} upcoming</p>
                     </div>
 
                     {/* Stat 2 */}
-                    <div className="glass-card p-5 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition-all"></div>
-                        <div className="flex justify-between items-start mb-4 relative z-10">
-                            <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">Pending Tasks</p>
-                            <span className="material-symbols-outlined text-amber-500 bg-amber-500/10 p-1.5 rounded text-[20px]">assignment_late</span>
+                    <div className="bg-[#0F172A] border border-slate-700/80 hover:border-amber-500/50 rounded-2xl p-5 shadow-lg relative overflow-hidden group transition-all">
+                        <div className="flex justify-between items-start mb-4">
+                            <p className="text-xs uppercase tracking-wider font-bold text-slate-300">Pending Tasks</p>
+                            <span className="material-symbols-outlined text-amber-400 bg-amber-500/15 border border-amber-500/30 p-2 rounded-xl text-[20px]">assignment_late</span>
                         </div>
-                        <div className="flex items-baseline space-x-2 relative z-10">
-                            <h3 className="text-4xl font-headline font-bold text-white">3</h3>
-                            <span className="text-xs text-slate-400 font-medium">To Review</span>
+                        <div className="flex items-baseline space-x-2">
+                            <h3 className="text-4xl font-headline font-bold text-white">{pendingTasks}</h3>
+                            <span className="text-xs text-slate-300 font-semibold">To Complete</span>
                         </div>
-                        <div className="mt-4 flex space-x-1 relative z-10">
-                            <span className="w-1/3 h-1 bg-red-500/80 rounded-full"></span>
-                            <span className="w-1/3 h-1 bg-amber-500/80 rounded-full"></span>
-                            <span className="w-1/3 h-1 bg-white/10 rounded-full"></span>
+                        <div className="mt-3 flex space-x-1.5">
+                            <span className="w-1/3 h-1.5 bg-red-500 rounded-full"></span>
+                            <span className="w-1/3 h-1.5 bg-amber-400 rounded-full"></span>
+                            <span className="w-1/3 h-1.5 bg-slate-700 rounded-full"></span>
                         </div>
-                        <p className="text-xs text-red-400 mt-2 relative z-10 font-medium flex items-center">
-                            <span className="material-symbols-outlined text-[14px] mr-1">priority_high</span>
-                            1 high priority
+                        <p className="text-xs text-red-300 mt-2.5 font-semibold flex items-center">
+                            <span className="material-symbols-outlined text-[15px] mr-1">priority_high</span>
+                            {highPriorityTasks} high priority task
                         </p>
                     </div>
 
                     {/* Stat 3 */}
-                    <div className="glass-card p-5 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all"></div>
-                        <div className="flex justify-between items-start mb-4 relative z-10">
-                            <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">Leave Balance</p>
-                            <span className="material-symbols-outlined text-emerald-500 bg-emerald-500/10 p-1.5 rounded text-[20px]">beach_access</span>
+                    <div className="bg-[#0F172A] border border-slate-700/80 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg relative overflow-hidden group transition-all">
+                        <div className="flex justify-between items-start mb-4">
+                            <p className="text-xs uppercase tracking-wider font-bold text-slate-300">Leave Balance</p>
+                            <span className="material-symbols-outlined text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 p-2 rounded-xl text-[20px]">beach_access</span>
                         </div>
-                        <div className="flex items-baseline space-x-2 relative z-10">
-                            <h3 className="text-4xl font-headline font-bold text-white">12</h3>
-                            <span className="text-xs text-slate-400 font-medium">Days</span>
+                        <div className="flex items-baseline space-x-2">
+                            <h3 className="text-4xl font-headline font-bold text-white">{leaveBal}</h3>
+                            <span className="text-xs text-slate-300 font-semibold">Days Available</span>
                         </div>
-                        <div className="mt-4 flex space-x-2 relative z-10">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white/5 text-slate-300">8 Casual</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white/5 text-slate-300">4 Medical</span>
+                        <div className="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div className="h-full bg-emerald-400 w-[67%] rounded-full shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
                         </div>
+                        <p className="text-xs text-emerald-300 font-semibold mt-2.5">Casual & Medical Leave</p>
                     </div>
 
                     {/* Stat 4 */}
-                    <div className="glass-card p-5 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-cyan-500/10 rounded-full blur-xl group-hover:bg-cyan-500/20 transition-all"></div>
-                        <div className="flex justify-between items-start mb-4 relative z-10">
-                            <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">Attendance</p>
-                            <span className="material-symbols-outlined text-cyan-400 bg-cyan-400/10 p-1.5 rounded text-[20px]">how_to_reg</span>
+                    <div className="bg-[#0F172A] border border-slate-700/80 hover:border-indigo-500/50 rounded-2xl p-5 shadow-lg relative overflow-hidden group transition-all">
+                        <div className="flex justify-between items-start mb-4">
+                            <p className="text-xs uppercase tracking-wider font-bold text-slate-300">Attendance Rate</p>
+                            <span className="material-symbols-outlined text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 p-2 rounded-xl text-[20px]">check_circle</span>
                         </div>
-                        <div className="flex items-baseline space-x-2 relative z-10">
-                            <h3 className="text-4xl font-headline font-bold text-white">94<span className="text-2xl text-slate-300">%</span></h3>
+                        <div className="flex items-baseline space-x-2">
+                            <h3 className="text-4xl font-headline font-bold text-white">{attRate}</h3>
+                            <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">+2%</span>
                         </div>
-                        <div className="mt-2 relative z-10">
-                            <p className="text-xs text-emerald-400 font-medium flex items-center">
-                                <span className="material-symbols-outlined text-[14px] mr-1">trending_up</span>
-                                +2% from last month
-                            </p>
+                        <div className="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div className="h-full bg-indigo-500 w-[94%] rounded-full shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>
                         </div>
-                        <div className="mt-3 h-6 flex items-end space-x-1 opacity-70">
-                            <div className="w-full bg-cyan-400/40 h-[60%] rounded-t-sm"></div>
-                            <div className="w-full bg-cyan-400/60 h-[75%] rounded-t-sm"></div>
-                            <div className="w-full bg-cyan-400/50 h-[70%] rounded-t-sm"></div>
-                            <div className="w-full bg-cyan-400/80 h-[90%] rounded-t-sm"></div>
-                            <div className="w-full bg-cyan-400 h-[94%] rounded-t-sm shadow-[0_0_8px_rgba(6,182,212,0.5)]"></div>
-                        </div>
+                        <p className="text-xs text-slate-300 font-medium mt-2.5">Current Month Average</p>
                     </div>
                 </div>
 
                 {/* Main Content Grid: Schedule (Left 2 cols) + Quick Actions/Widgets (Right 1 col) */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Schedule Table */}
-                    <div className="lg:col-span-2 glass-card flex flex-col h-full min-h-[400px]">
-                        <div className="p-5 border-b border-white/5 flex justify-between items-center">
-                            <h3 className="text-lg font-headline font-semibold text-white">My Today's Schedule</h3>
-                            <Link href="/staff/schedule" className="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center transition-colors">
-                                View Full Week
+                    <div className="lg:col-span-2 bg-[#0F172A] border border-slate-700/80 rounded-2xl shadow-lg flex flex-col h-full min-h-[400px] overflow-hidden">
+                        <div className="p-5 bg-[#1E293B]/70 border-b border-slate-700 flex justify-between items-center">
+                            <div>
+                                <h3 className="text-lg font-headline font-bold text-white">Today's Class Schedule</h3>
+                                <p className="text-xs text-slate-300 mt-0.5">Assigned lecture rooms and sections</p>
+                            </div>
+                            <Link href="/staff/schedule" className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-xs text-cyan-300 font-bold flex items-center transition-colors">
+                                Full Week
                                 <span className="material-symbols-outlined text-[16px] ml-1">arrow_forward</span>
                             </Link>
                         </div>
                         <div className="p-0 flex-1 overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-white/5 text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                                        <th className="p-4 font-medium w-32">Time</th>
-                                        <th className="p-4 font-medium">Subject / Task</th>
-                                        <th className="p-4 font-medium">Room / Location</th>
-                                        <th className="p-4 font-medium text-right pr-6">Status</th>
+                                    <tr className="bg-slate-800/90 text-xs uppercase tracking-wider text-slate-200 font-bold border-b border-slate-700">
+                                        <th className="p-4 w-36">Time</th>
+                                        <th className="p-4">Subject / Course</th>
+                                        <th className="p-4">Room / Location</th>
+                                        <th className="p-4 text-right pr-6">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-white/5 text-sm">
-                                    {scheduleRows.map((row, idx) => (
-                                        <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                                            <td className="p-4 font-mono text-slate-300">{row.time}</td>
+                                <tbody className="divide-y divide-slate-800 text-sm">
+                                    {schedulesList.map((row, idx) => (
+                                        <tr key={idx} className="hover:bg-slate-800/50 transition-colors">
+                                            <td className="p-4 font-mono font-bold text-cyan-300 text-xs">{row.time}</td>
                                             <td className="p-4">
-                                                <p className="font-semibold text-slate-200">{row.subject}</p>
-                                                <p className="text-xs text-slate-400 mt-0.5">{row.code}</p>
+                                                <p className="font-bold text-white">{row.subject}</p>
+                                                <p className="text-xs text-slate-400 font-medium mt-0.5">{row.code}</p>
                                             </td>
-                                            <td className="p-4 text-slate-300">{row.location}</td>
+                                            <td className="p-4 font-medium text-slate-200">
+                                                <span className="flex items-center gap-1">
+                                                    <span className="material-symbols-outlined text-[16px] text-slate-400">location_on</span>
+                                                    {row.location}
+                                                </span>
+                                            </td>
                                             <td className="p-4 text-right pr-6">
-                                                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
-                                                    row.status === 'Done' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                                                    row.status === 'Ongoing' ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' :
-                                                    'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${
+                                                    row.status === 'Done' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' :
+                                                    row.status === 'Ongoing' ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(0,163,255,0.2)]' :
+                                                    'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
                                                 }`}>
-                                                    {row.animate && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse mr-1.5"></span>}
+                                                    {row.animate && <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse mr-1.5"></span>}
                                                     {row.status}
                                                 </span>
                                             </td>
@@ -183,55 +187,55 @@ export default function Dashboard() {
                     {/* Right Column: Quick Actions & Notifications */}
                     <div className="flex flex-col space-y-6">
                         {/* Quick Actions Grid */}
-                        <div className="glass-card p-5">
-                            <h3 className="text-sm font-headline font-semibold text-white mb-4 uppercase tracking-wider">Quick Actions</h3>
-                            <div className="grid grid-cols-2 gap-3">
-                                <Link href="/staff/attendance" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1A1A2E]/50 border border-white/5 hover:bg-indigo-500/10 hover:border-indigo-500/30 transition-all group text-center">
-                                    <div className="w-10 h-10 rounded-full bg-[#16213E] flex items-center justify-center mb-2 group-hover:bg-indigo-600 group-hover:text-white text-slate-300 transition-colors">
-                                        <span className="material-symbols-outlined">how_to_reg</span>
+                        <div className="bg-[#0F172A] border border-slate-700/80 rounded-2xl p-5 shadow-lg">
+                            <h3 className="text-xs font-headline font-bold text-slate-300 mb-4 uppercase tracking-wider">Quick Actions</h3>
+                            <div className="grid grid-cols-2 gap-3.5">
+                                <Link href="/staff/attendance" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1E293B] border border-slate-700 hover:border-cyan-500/50 hover:bg-[#1E293B]/80 transition-all group text-center shadow-sm">
+                                    <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-2.5 text-cyan-300 group-hover:scale-105 transition-transform">
+                                        <span className="material-symbols-outlined text-2xl">how_to_reg</span>
                                     </div>
-                                    <span className="text-xs font-medium text-slate-300 group-hover:text-white">Mark Attendance</span>
+                                    <span className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">Mark Attendance</span>
                                 </Link>
 
-                                <Link href="/staff/leave" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1A1A2E]/50 border border-white/5 hover:bg-indigo-500/10 hover:border-indigo-500/30 transition-all group text-center">
-                                    <div className="w-10 h-10 rounded-full bg-[#16213E] flex items-center justify-center mb-2 group-hover:bg-indigo-600 group-hover:text-white text-slate-300 transition-colors">
-                                        <span className="material-symbols-outlined">event_busy</span>
+                                <Link href="/staff/leave" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1E293B] border border-slate-700 hover:border-amber-500/50 hover:bg-[#1E293B]/80 transition-all group text-center shadow-sm">
+                                    <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-2.5 text-amber-300 group-hover:scale-105 transition-transform">
+                                        <span className="material-symbols-outlined text-2xl">event_busy</span>
                                     </div>
-                                    <span className="text-xs font-medium text-slate-300 group-hover:text-white">Apply Leave</span>
+                                    <span className="text-xs font-bold text-white group-hover:text-amber-300 transition-colors">Apply Leave</span>
                                 </Link>
 
-                                <Link href="/staff/schedule" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1A1A2E]/50 border border-white/5 hover:bg-indigo-500/10 hover:border-indigo-500/30 transition-all group text-center">
-                                    <div className="w-10 h-10 rounded-full bg-[#16213E] flex items-center justify-center mb-2 group-hover:bg-indigo-600 group-hover:text-white text-slate-300 transition-colors">
-                                        <span className="material-symbols-outlined">calendar_month</span>
+                                <Link href="/staff/schedule" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1E293B] border border-slate-700 hover:border-indigo-500/50 hover:bg-[#1E293B]/80 transition-all group text-center shadow-sm">
+                                    <div className="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-2.5 text-indigo-300 group-hover:scale-105 transition-transform">
+                                        <span className="material-symbols-outlined text-2xl">calendar_month</span>
                                     </div>
-                                    <span className="text-xs font-medium text-slate-300 group-hover:text-white">View Timetable</span>
+                                    <span className="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors">View Timetable</span>
                                 </Link>
 
-                                <Link href="/staff/materials" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1A1A2E]/50 border border-white/5 hover:bg-purple-500/10 hover:border-purple-500/30 transition-all group text-center">
-                                    <div className="w-10 h-10 rounded-full bg-[#16213E] flex items-center justify-center mb-2 group-hover:bg-purple-600 group-hover:text-white text-slate-300 transition-colors">
-                                        <span className="material-symbols-outlined">cloud_upload</span>
+                                <Link href="/staff/materials" className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#1E293B] border border-slate-700 hover:border-purple-500/50 hover:bg-[#1E293B]/80 transition-all group text-center shadow-sm">
+                                    <div className="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mb-2.5 text-purple-300 group-hover:scale-105 transition-transform">
+                                        <span className="material-symbols-outlined text-2xl">cloud_upload</span>
                                     </div>
-                                    <span className="text-xs font-medium text-slate-300 group-hover:text-white">Upload Material</span>
+                                    <span className="text-xs font-bold text-white group-hover:text-purple-300 transition-colors">Upload Material</span>
                                 </Link>
                             </div>
                         </div>
 
                         {/* Recent Notifications */}
-                        <div className="glass-card p-5 flex-1">
-                            <div className="flex justify-between items-center mb-4">
-                                <h3 className="text-sm font-headline font-semibold text-white uppercase tracking-wider">Recent Updates</h3>
-                                <Link href="/staff/notifications" className="text-slate-400 hover:text-white text-xs">View All</Link>
+                        <div className="bg-[#0F172A] border border-slate-700/80 rounded-2xl p-5 shadow-lg flex-1">
+                            <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-800">
+                                <h3 className="text-xs font-headline font-bold text-slate-300 uppercase tracking-wider">Recent Announcements</h3>
+                                <Link href="/staff/notifications" className="text-cyan-400 hover:text-cyan-300 text-xs font-semibold">View All</Link>
                             </div>
-                            <div className="space-y-4">
-                                {notifications.map(n => (
-                                    <div key={n.id} className="flex items-start space-x-3 group cursor-pointer">
-                                        <div className="w-8 h-8 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 shrink-0 mt-0.5">
-                                            <span className="material-symbols-outlined text-[16px]">{n.icon}</span>
+                            <div className="space-y-3.5">
+                                {notifsList.map(n => (
+                                    <div key={n.id} className="flex items-start space-x-3 p-2.5 rounded-xl bg-[#1E293B]/60 border border-slate-800 hover:border-slate-700 transition-colors">
+                                        <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0 mt-0.5">
+                                            <span className="material-symbols-outlined text-[17px]">{n.icon}</span>
                                         </div>
-                                        <div>
-                                            <p className="text-sm font-medium text-slate-200 group-hover:text-white transition-colors">{n.title}</p>
-                                            <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{n.text}</p>
-                                            <p className="text-[10px] text-slate-500 mt-1 font-medium">{n.time}</p>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs font-bold text-white truncate">{n.title}</p>
+                                            <p className="text-[11px] text-slate-300 mt-0.5 line-clamp-2">{n.text}</p>
+                                            <p className="text-[10px] text-slate-400 mt-1 font-mono">{n.time}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -241,24 +245,29 @@ export default function Dashboard() {
                 </div>
 
                 {/* Deadlines Section */}
-                <div className="glass-card p-5">
-                    <h3 className="text-lg font-headline font-semibold text-white mb-4">Upcoming Deadlines & Milestones</h3>
+                <div className="bg-[#0F172A] border border-slate-700/80 rounded-2xl p-6 shadow-lg">
+                    <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-800">
+                        <div>
+                            <h3 className="text-lg font-headline font-bold text-white">Upcoming Academic Deadlines & Milestones</h3>
+                            <p className="text-xs text-slate-300 mt-0.5">Key dates for grade submissions, reports, and evaluations</p>
+                        </div>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {deadlines.map((item, idx) => (
-                            <div key={idx} className="bg-[#1A1A2E]/50 border border-white/5 p-4 rounded-xl hover:border-indigo-500/30 transition-colors group">
-                                <div className="flex justify-between items-start mb-2">
-                                    <h4 className="text-sm font-semibold text-slate-200">{item.title}</h4>
-                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                                        item.statusColor === 'red' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
-                                        item.statusColor === 'amber' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                                        'bg-slate-500/10 text-slate-300 border border-slate-500/20'
+                        {deadlinesList.map((item, idx) => (
+                            <div key={idx} className="bg-[#1E293B] border border-slate-700 hover:border-cyan-500/40 p-5 rounded-2xl transition-all group shadow-sm">
+                                <div className="flex justify-between items-start mb-2.5">
+                                    <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">{item.title}</h4>
+                                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                                        item.statusColor === 'red' ? 'bg-red-500/15 text-red-300 border border-red-500/30' :
+                                        item.statusColor === 'amber' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' :
+                                        'bg-slate-700 text-slate-200 border border-slate-600'
                                     }`}>
                                         {item.status}
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-400 mb-4 line-clamp-2">{item.desc}</p>
-                                <div className="flex items-center text-xs text-slate-300 font-medium">
-                                    <span className="material-symbols-outlined text-[14px] mr-1 text-slate-400">event</span>
+                                <p className="text-xs text-slate-300 mb-4 line-clamp-2">{item.desc}</p>
+                                <div className="flex items-center text-xs text-cyan-300 font-bold bg-[#0F172A] px-3 py-1.5 rounded-xl border border-slate-800 w-fit">
+                                    <span className="material-symbols-outlined text-[15px] mr-1.5 text-cyan-400">event</span>
                                     {item.date}
                                 </div>
                             </div>

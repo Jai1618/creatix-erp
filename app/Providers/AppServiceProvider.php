@@ -77,6 +77,26 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(GalleryServiceInterface::class, GalleryService::class);
         $this->app->bind(SiteSettingServiceInterface::class, SiteSettingService::class);
 
+        // ─── Staff Services Bindings (SOLID: DIP) ──────────────────────────
+        $this->app->bind(\App\Contracts\Staff\StaffDashboardServiceInterface::class, \App\Services\Staff\StaffDashboardService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffAttendanceServiceInterface::class, \App\Services\Staff\StaffAttendanceService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffLeaveServiceInterface::class, \App\Services\Staff\StaffLeaveService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffScheduleServiceInterface::class, \App\Services\Staff\StaffScheduleService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffProfileServiceInterface::class, \App\Services\Staff\StaffProfileService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffTaskServiceInterface::class, \App\Services\Staff\StaffTaskService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffMaterialServiceInterface::class, \App\Services\Staff\StaffMaterialService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffPerformanceServiceInterface::class, \App\Services\Staff\StaffPerformanceService::class);
+        $this->app->bind(\App\Contracts\Staff\StaffNotificationServiceInterface::class, \App\Services\Staff\StaffNotificationService::class);
+
+        // ─── Teacher Services Bindings (SOLID: DIP) ────────────────────────
+        $this->app->bind(\App\Contracts\Teacher\TeacherDashboardServiceInterface::class, \App\Services\Teacher\TeacherDashboardService::class);
+        $this->app->bind(\App\Contracts\Teacher\TeacherClassServiceInterface::class, \App\Services\Teacher\TeacherClassService::class);
+        $this->app->bind(\App\Contracts\Teacher\TeacherAttendanceServiceInterface::class, \App\Services\Teacher\TeacherAttendanceService::class);
+        $this->app->bind(\App\Contracts\Teacher\TeacherAssignmentServiceInterface::class, \App\Services\Teacher\TeacherAssignmentService::class);
+        $this->app->bind(\App\Contracts\Teacher\TeacherProgressServiceInterface::class, \App\Services\Teacher\TeacherProgressService::class);
+        $this->app->bind(\App\Contracts\Teacher\TeacherTestServiceInterface::class, \App\Services\Teacher\TeacherTestService::class);
+        $this->app->bind(\App\Contracts\Teacher\TeacherGradingServiceInterface::class, \App\Services\Teacher\TeacherGradingService::class);
+
         // RoleRedirectService has no interface (small utility)
         $this->app->singleton(RoleRedirectService::class);
     }

@@ -105,6 +105,11 @@ class User extends Authenticatable
         return $this->hasMany(LeaveRequest::class);
     }
 
+    public function staffTasks(): HasMany
+    {
+        return $this->hasMany(StaffTask::class);
+    }
+
     // ─── Helpers ────────────────────────────────────────────────────────────
 
     /**

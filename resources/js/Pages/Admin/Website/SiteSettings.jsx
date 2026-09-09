@@ -30,7 +30,7 @@ export default function SiteSettings({ settingsGroups = {} }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         setIsLoading(true);
-        router.post(route('admin.website.settings.update'), { settings: formValues }, {
+        router.post('/admin/website/settings', { settings: formValues }, {
             onFinish: () => setIsLoading(false),
             preserveScroll: true,
         });

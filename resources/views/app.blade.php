@@ -90,26 +90,27 @@
             scroll-behavior: smooth;
         }
 
-        /* Dark Mode Glassmorphism */
+        /* Dark Mode Glassmorphism & High Contrast Card System */
         .dark .glass-panel {
-            background: rgba(10, 13, 20, 0.85);
+            background: rgba(15, 23, 42, 0.95);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(51, 65, 85, 0.7);
         }
 
         .dark .glass-card {
-            background: linear-gradient(135deg, rgba(21, 28, 43, 0.75) 0%, rgba(13, 17, 26, 0.85) 100%);
+            background: linear-gradient(135deg, rgba(19, 30, 49, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .dark .glass-card:hover {
-            border-color: rgba(0, 163, 255, 0.4);
-            box-shadow: 0 12px 30px -10px rgba(0, 163, 255, 0.2), 0 0 20px -5px rgba(229, 46, 46, 0.15);
-            transform: translateY(-4px);
+            border-color: rgba(0, 163, 255, 0.6);
+            box-shadow: 0 12px 30px -8px rgba(0, 163, 255, 0.25), 0 0 20px -5px rgba(229, 46, 46, 0.15);
+            transform: translateY(-2px);
         }
 
         /* Light Mode Glassmorphism */

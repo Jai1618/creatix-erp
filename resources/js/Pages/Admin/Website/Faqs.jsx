@@ -16,7 +16,7 @@ export default function Faqs({ faqs = [], categories = [] }) {
     const [filterCat, setFilterCat] = useState('all');
 
     const { modalOpen, editItem, isLoading, openAdd, openEdit, closeModal, handleStore, handleUpdate, handleDelete, handleToggle } =
-        useAdminCrud({ routePrefix: 'admin.website', initialData: faqs });
+        useAdminCrud({ endpoint: '/admin/website/faqs', initialData: faqs });
 
     const onOpenEdit = (item) => { setForm({ ...EMPTY_FORM, ...item }); openEdit(item); };
     const onOpenAdd  = () => { setForm(EMPTY_FORM); openAdd(); };
